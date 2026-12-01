@@ -13,7 +13,7 @@ import pyqtgraph as pg
 
 from PySide6 import QtWidgets
 from PySide6.QtCore import Slot
-from PySide6.QtWidgets import QLabel, QComboBox
+from PySide6.QtWidgets import QLabel, QComboBox, QPlainTextEdit
 
 from pythondaq.diode_experiment import DiodeExperiment
 from pythondaq.arduino_device import ArduinoVISADevice, list_resources
@@ -110,6 +110,15 @@ class UserInterface(QtWidgets.QMainWindow):
         layout_line_4.addWidget(label_4)
         layout_line_4.addWidget(self.repeats_spinbox)
 
+        # output log to text
+        layout_line_5 = QtWidgets.QHBoxLayout()
+        right_layout.addLayout(layout_line_5)
+
+        self.log_box = QtWidgets.QPlainTextEdit()
+        self.log_box.setReadOnly(True)
+
+        layout_line_5.addWidget(self.log_box)
+
         # scan button
         self.scan_button = QtWidgets.QPushButton("Scan")
         self.scan_button.setEnabled(False)
@@ -142,7 +151,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
         # signals and slots
         self.refresh_button.clicked.connect(self.refresh_ports)
-        self.combo.textActivated.connect(self.update_id)
+        self.combo.textActivated.connect(self.id_string)
         self.scan_button.clicked.connect(self.start_scan)
         self.save_button.clicked.connect(self.save_data)
 
@@ -154,51 +163,57 @@ class UserInterface(QtWidgets.QMainWindow):
         """Refresh the list of available Arduino ports."""
 
         self.combo.clear()
+        self.log_box.appendPlainText("Searching for Arduino's...")
         self.combo.addItems(list_resources())
         self.combo.setCurrentIndex(-1)
         self.combo.setPlaceholderText("Select Arduino")
         self.id_label.setText("Arduino ID: Not connected")
+        self.log_box.appendPlainText("Refresh completed!")
+
+
 
     @Slot(str)
-    def update_id(self, port: str) -> None:
-        """Display the identification string of the selected Arduino."""
+    def id_string(self, port: str) -> None:
+        """Display the identification string of the selected Arduino, enables scan button when connected."""
 
         if not port:
-            return print("Selecteer Arduino")
-
+            return self.log_box.appendPlainText("Select an Arduino")
         
         device = ArduinoVISADevice(port)
         identification = device.get_identification()
         self.id_label.setText(identification)
         self.scan_button.setEnabled(True)
+        self.log_box.appendPlainText(f"Connected to {port}, ID: {identification}")
 
 
     @Slot()
     def start_scan(self) -> None:
-        """Perform an LED voltage scan using the selected settings."""
+        """ Perform scan and plot measurement to the graph """
+
+        self.save_button.setEnabled(False)
 
         port = self.combo.currentText()
         start, stop = self.start_spinbox.value(), self.stop_spinbox.value()
         repeats, stepsize = self.repeats_spinbox.value(), self.step_spinbox.value()
 
         if not port:
-            return print("Selecteer Arduino")
+            return self.log_box.appendPlainText("Select an Arduino")
 
         if start >= stop:
-            return print("Start voltage must be smaller than stop voltage.")
+            return self.log_box.appendPlainText("Start voltage must be smaller than stop voltage.")
 
-        try:
-            device = DiodeExperiment(port)
-
-            self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(
-                start, stop, stepsize, repeats
-            )
-
-        except Exception as error:
-            return print(error)
+        self.log_box.appendPlainText(f"Scanning with parameters: ({start}, {stop}, {stepsize}, {repeats})")
+        self.scan(port, start, stop, stepsize, repeats)
 
         self.plot_data()
         self.save_button.setEnabled(True)
+        self.log_box.appendPlainText("Scan completed!")
+
+    def scan(self, port, start, stop, stepsize, repeats):
+        """Scan the voltages from the LED"""
+        
+        device = DiodeExperiment(port)
+        self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(start, stop, stepsize, repeats)
 
     def plot_data(self) -> None:
         """Plot LED current against voltage with error bars."""
@@ -223,7 +238,7 @@ class UserInterface(QtWidgets.QMainWindow):
         folder, n = Path(__file__).resolve().parents[2] / "data-files", 1
         folder.mkdir(parents=True, exist_ok=True)
 
-        # find an unused filename
+        # default filename
         while (folder / f"data-{n}.csv").exists():
             n += 1
 
@@ -237,18 +252,13 @@ class UserInterface(QtWidgets.QMainWindow):
         if not filename.lower().endswith(".csv"):
             filename += ".csv"
 
-        try:
-            with open(filename, "w", newline="") as datafile:
-                writer = csv.writer(datafile)
+        
+        with open(filename, "w", newline="") as datafile:
+            writer = csv.writer(datafile)
+            writer.writerow(["u_avg (V)", "u_err (V)", "I_avg (mA)", "I_err (mA)"])
+            writer.writerows(zip(self.u_avg, self.u_err, self.I_avg, self.I_err))
 
-                writer.writerow(["u_avg (V)", "u_err (V)", "I_avg (mA)", "I_err (mA)"])
-
-                writer.writerows(zip(self.u_avg, self.u_err, self.I_avg, self.I_err))
-
-            print(f"Measurement saved to {filename}")
-
-        except OSError as error:
-            print(f"Could not save measurement: {error}")
+            self.log_box.appendPlainText(f"Measurement saved to {filename}")
 
 
 def main() -> None:
