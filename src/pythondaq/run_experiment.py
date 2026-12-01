@@ -15,8 +15,8 @@ from pathlib import Path
 
 # choose the backend for matplotlib depending on the system
 import matplotlib
-# matplotlib.use("WebAgg")
-matplotlib.use("MacOSX")
+matplotlib.use("WebAgg")
+# matplotlib.use("MacOSX")
 
 # don't hash this line
 import matplotlib.pyplot as plt
@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt
 # plt.rcParams["webagg.open_in_browser"] = False
 
 
-def run(start:float, stop:float, repeat:int, stepsize:float) -> None:
+def run(start:float, stop:float, stepsize:float, repeats:int) -> None:
     """Run an LED voltage scan and process the measurement results.
 
     Connects to the Arduino, performs repeated measurements, saves
@@ -44,7 +44,7 @@ def run(start:float, stop:float, repeat:int, stepsize:float) -> None:
     print(list_resources())
     
     device= DiodeExperiment(port="ASRL/dev/ttyACM0::INSTR")
-    u_avg, u_err, I_avg, I_err= device.scan(start, stop, repeat, stepsize)
+    u_avg, u_err, I_avg, I_err= device.scan(start, stop, repeats, stepsize)
     print(
         f"gemiddelde spanning LED: {u_avg[-1]:.4f} +/- {u_err[-1]:.4f} V\n"
         f"gemiddelde stroomsterkte LED: {I_avg[-1]:.4f} +/- {I_err[-1]:.4f} mA" 
@@ -70,4 +70,4 @@ def run(start:float, stop:float, repeat:int, stepsize:float) -> None:
     plt.grid()
     plt.show()
     
-run(0, 3.31, 1, 0.01)
+# run(0, 3.31, 1, 0.01)

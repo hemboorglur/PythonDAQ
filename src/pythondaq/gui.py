@@ -172,9 +172,9 @@ class UserInterface(QtWidgets.QMainWindow):
         try:
             device = ArduinoVISADevice(port)
             identification = device.get_identification()
-            device.close()
-
             self.id_label.setText(identification)
+            self.scan_button.setEnabled(True)
+
 
         except Exception as error:
             self.id_label.setText("Arduino ID: Connection failed")
@@ -187,7 +187,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
         port = self.combo.currentText()
         start, stop = self.start_spinbox.value(), self.stop_spinbox.value()
-        repeats, stepsize = self.repeats_spinbox.value(), self.step_spinbox.value()
+        repeats, stepsize = int(self.repeats_spinbox.value()), self.step_spinbox.value()
 
         if not port:
             return print("Selecteer Arduino")
@@ -198,11 +198,8 @@ class UserInterface(QtWidgets.QMainWindow):
         try:
             device = DiodeExperiment(port)
 
-            self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(
-                start, stop, stepsize, repeats
-            )
+            self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(start, stop, stepsize, repeats)
 
-            device.close()
 
         except Exception as error:
             return print(error)
