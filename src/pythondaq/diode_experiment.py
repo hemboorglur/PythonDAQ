@@ -29,7 +29,7 @@ class DiodeExperiment:
         """
         self.device= ArduinoVISADevice(port)
 
-    def scan(self, start:int, stop:int, repeats:int) -> tuple[list[float], list[float], list[float], list[float]]:
+    def scan(self, start:float, stop:float, stepsize:float, repeats:int) -> tuple[list[float], list[float], list[float], list[float]]:
         """Scan output voltages and measure LED voltage and current.
 
         Calculates the average LED voltage and current and their standard errors 
@@ -54,7 +54,7 @@ class DiodeExperiment:
         u_avg, I_avg= [], []
         u_err, I_err= [], []
 
-        for i in np.arange(start, stop, 0.01):
+        for i in np.arange(start, stop, stepsize):
             self.device.set_output_voltage(i)
 
             for rep in range(repeats):

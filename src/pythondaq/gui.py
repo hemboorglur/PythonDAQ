@@ -1,109 +1,3 @@
-# import sys
-
-# from PySide6 import QtWidgets
-# from PySide6.QtCore import Slot
-# from PySide6.QtWidgets import QDoubleSpinBox, QHBoxLayout, QLabel, QWidget, QComboBox
-
-# from pythondaq.diode_experiment import DiodeExperiment, list_resources
-
-
-# class UserInterface(QtWidgets.QMainWindow):
-#     pass
-
-
-# class UserInterface(QtWidgets.QMainWindow):
-#     def __init__(self):
-#         # initialise the parent class
-#         super().__init__()
-
-#         # create central widget
-#         # set central widget
-#         central_widget = QtWidgets.QWidget()
-#         self.setCentralWidget(central_widget)
-
-#         # create vertical layout
-#         # set layout of central widget as vertical layout
-#         vbox = QtWidgets.QVBoxLayout()
-#         central_widget.setLayout(vbox)
-
-#         # create textbox
-#         # add textbox to vertical layout
-#         self.textedit = QtWidgets.QTextEdit()
-#         vbox.addWidget(self.textedit)
-
-#         # create horizontal layout
-#         # add horizontal layout to vertical layout
-#         hbox = QtWidgets.QHBoxLayout()
-#         vbox.addLayout(hbox)
-
-#         ## LINE 1: start 
-#         layout_line_1 = QtWidgets.QHBoxLayout()
-#         vbox.addLayout(layout_line_1)
-
-#         label_1= QLabel("Start waarde (V)")
-#         self.start_spinbox = QtWidgets.QDoubleSpinBox()
-#         self.start_spinbox.setRange(0.0, 3.31)
-#         self.start_spinbox.setSingleStep(0.01)
-#         self.start_spinbox.setValue(0.00)
-
-#         layout_line_1.addWidget(label_1)
-#         layout_line_1.addWidget(self.start_spinbox)
-
-#         ## LINE 2: stop
-#         layout_line_2 = QtWidgets.QHBoxLayout()
-#         vbox.addLayout(layout_line_2)
-
-#         label_2= QLabel("Stop waarde (V)")
-#         self.stop_spinbox = QtWidgets.QDoubleSpinBox()
-#         self.stop_spinbox.setRange(0.0, 3.31)
-#         self.stop_spinbox.setSingleStep(0.01)
-#         self.stop_spinbox.setValue(3.31)
-
-#         layout_line_2.addWidget(label_2)
-#         layout_line_2.addWidget(self.stop_spinbox)
-
-#         ## LINE 3: stap
-#         layout_line_3 = QtWidgets.QHBoxLayout()
-#         vbox.addLayout(layout_line_3)
-
-#         label_3= QLabel("Stapgrootte (V)")
-#         self.step_spinbox = QtWidgets.QDoubleSpinBox()
-#         self.step_spinbox.setRange(0.0, 1.0)
-#         self.step_spinbox.setSingleStep(0.01)
-#         self.step_spinbox.setValue(0.01)
-
-#         layout_line_3.addWidget(label_3)
-#         layout_line_3.addWidget(self.step_spinbox)
-
-#         ## LINE 4: repeat
-#         layout_line_4 = QtWidgets.QHBoxLayout()
-#         vbox.addLayout(layout_line_4)
-
-#         label_4= QLabel("Herhaalmetingen")
-#         self.repeats_spinbox = QtWidgets.QSpinBox()
-#         self.repeats_spinbox.setRange(0, 100)
-#         self.repeats_spinbox.setValue(5)
-
-#         layout_line_4.addWidget(label_4)
-#         layout_line_4.addWidget(self.repeats_spinbox)
-
-    
-
-
-# def main():
-#     app = QtWidgets.QApplication(sys.argv)
-#     ui = UserInterface()
-#     ui.show()
-#     sys.exit(app.exec())
-
-
-# if __name__ == "__main__":
-#     main()
-
-
-
-
-
 """Graphical user interface for the diode experiment.
 
 Provides widgets for selecting an Arduino, setting measurement
@@ -305,7 +199,7 @@ class UserInterface(QtWidgets.QMainWindow):
             device = DiodeExperiment(port)
 
             self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(
-                start, stop, repeats, stepsize
+                start, stop, stepsize, repeats
             )
 
             device.close()
