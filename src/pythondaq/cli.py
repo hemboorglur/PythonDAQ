@@ -87,8 +87,16 @@ def info(port):
     help="Plot the measurement results in a graph.",
 )
 @click.argument("port", type=str, help="VISA-port of the Arduino device to connect to.")
-def scan(range, output, stepsize, graph, port):
-    """test"""
+def scan(range:tuple([float, float, int]), output:str, stepsize:float, graph:bool, port:str) -> None:
+    """Set parameters to perform scan
+    
+    Args:
+        range (tuple([float, float, int]): Scan LED with specified voltage range and repeat measurements. (minimum: 0 V, maximum: 3.31 V)
+        output (str): Output the measurement results to a specified CSV file.
+        stepsize (float): Step size (in Volt) for scanning the LED voltage range.
+        graph (bool): Plot the measurement results in a graph.
+        port (str): VISA-port of the specified Arduino.
+    """
     if range[0] < 0 or range[0] > 3.31 or range[1] < 0 or range[1] > 3.31:
         return print("Voltage range must be between 0 and 3.31 V.")
 

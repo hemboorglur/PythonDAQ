@@ -1,6 +1,6 @@
 ## NOAH ZEEMAN - 15494365 - Universiteit van Amsterdam
 ## NSP2 - ECPC - Pythonprojecten met uv "Pythondaq: veni vidi vici"
-## 13 Nov '26 / 23 Nov '26 (latest change)
+## 13 Nov '26 / 29 Nov '26 (latest change) 
 
 """Model for performing voltage and current measurements on an LED.
 
@@ -40,6 +40,7 @@ class DiodeExperiment:
         Args:
             start: Starting output voltage in volts.
             stop: Stopping output voltage in volts.
+            stepsize: Voltage interval for scanning
             repeats: Number of repeated measurements per voltage.
 
         Returns:

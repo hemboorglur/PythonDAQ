@@ -1,7 +1,12 @@
+## NOAH ZEEMAN - 15494365 - Universiteit van Amsterdam
+## NSP2 - ECPC - Graphical user interfaces "Pythondaq: check, dubbelcheck"
+## 27 Nov '26 / 1 Dec '26 (latest change)
+
 """Graphical user interface for the diode experiment.
 
-Provides widgets for selecting an Arduino, setting measurement
-parameters, plotting results and saving measurement data.
+Provides graphical widgets for selecting an Arduino, setting measurement
+parameters, plotting results and saving measurement data using functions
+from diode_experiment.py and arduino_device.py.
 """
 
 import sys
@@ -21,29 +26,30 @@ from pythondaq.arduino_device import ArduinoVISADevice, list_resources
 
 class UserInterface(QtWidgets.QMainWindow):
     def __init__(self) -> None:
-
-        # initialise the parent class
+        """ Initialise the graphical interface, draws the widgets to default values """
+        
         super().__init__()
+
 
         self.setWindowTitle("PythonDAQ - Diode Experiment")
         self.resize(1000, 500)
 
-        # create and set central widget
+
         central_widget = QtWidgets.QWidget()
         self.setCentralWidget(central_widget)
 
-        # main horizontal layout
+
         main_layout = QtWidgets.QHBoxLayout()
         central_widget.setLayout(main_layout)
 
-        # left and right vertical layouts
+
         left_layout = QtWidgets.QVBoxLayout()
         right_layout = QtWidgets.QVBoxLayout()
 
         main_layout.addLayout(left_layout, stretch=3)
         main_layout.addLayout(right_layout, stretch=2)
 
-        # Arduino selection
+
         right_layout.addWidget(QLabel("Arduino"))
 
         arduino_layout = QtWidgets.QHBoxLayout()
@@ -55,7 +61,7 @@ class UserInterface(QtWidgets.QMainWindow):
         arduino_layout.addWidget(self.combo, stretch=1)
         arduino_layout.addWidget(self.refresh_button)
 
-        # start voltage
+
         layout_line_1 = QtWidgets.QHBoxLayout()
         right_layout.addLayout(layout_line_1)
 
@@ -69,7 +75,7 @@ class UserInterface(QtWidgets.QMainWindow):
         layout_line_1.addWidget(label_1)
         layout_line_1.addWidget(self.start_spinbox)
 
-        # stop voltage
+
         layout_line_2 = QtWidgets.QHBoxLayout()
         right_layout.addLayout(layout_line_2)
 
@@ -83,7 +89,7 @@ class UserInterface(QtWidgets.QMainWindow):
         layout_line_2.addWidget(label_2)
         layout_line_2.addWidget(self.stop_spinbox)
 
-        # stepsize
+
         layout_line_3 = QtWidgets.QHBoxLayout()
         right_layout.addLayout(layout_line_3)
 
@@ -97,7 +103,7 @@ class UserInterface(QtWidgets.QMainWindow):
         layout_line_3.addWidget(label_3)
         layout_line_3.addWidget(self.step_spinbox)
 
-        # repeated measurements
+
         layout_line_4 = QtWidgets.QHBoxLayout()
         right_layout.addLayout(layout_line_4)
 
@@ -110,7 +116,7 @@ class UserInterface(QtWidgets.QMainWindow):
         layout_line_4.addWidget(label_4)
         layout_line_4.addWidget(self.repeats_spinbox)
 
-        # output log to text
+
         layout_line_5 = QtWidgets.QHBoxLayout()
         right_layout.addLayout(layout_line_5)
 
@@ -119,24 +125,24 @@ class UserInterface(QtWidgets.QMainWindow):
 
         layout_line_5.addWidget(self.log_box)
 
-        # scan button
+
         self.scan_button = QtWidgets.QPushButton("Scan")
         self.scan_button.setEnabled(False)
 
         right_layout.addWidget(self.scan_button)
         right_layout.addStretch()
 
-        # graph
+
         self.graph = pg.PlotWidget()
 
-        self.graph.setTitle("I-V characteristic")
+        self.graph.setTitle("I - V plot")
         self.graph.setLabel("left", "Current", units="mA")
         self.graph.setLabel("bottom", "Voltage", units="V")
         self.graph.showGrid(x=True, y=True)
 
         left_layout.addWidget(self.graph)
 
-        # ID string and save button
+
         bottom_layout = QtWidgets.QHBoxLayout()
         left_layout.addLayout(bottom_layout)
 
@@ -149,13 +155,11 @@ class UserInterface(QtWidgets.QMainWindow):
         bottom_layout.addStretch()
         bottom_layout.addWidget(self.save_button)
 
-        # signals and slots
         self.refresh_button.clicked.connect(self.refresh_ports)
         self.combo.textActivated.connect(self.id_string)
         self.scan_button.clicked.connect(self.start_scan)
         self.save_button.clicked.connect(self.save_data)
 
-        # initialise
         self.refresh_ports()
 
     @Slot()
@@ -172,7 +176,12 @@ class UserInterface(QtWidgets.QMainWindow):
 
     @Slot(str)
     def id_string(self, port: str) -> None:
-        """Display the identification string of the selected Arduino, enables scan button when connected."""
+        """Display the identification string of the selected Arduino,
+        enables scan button when connected.
+        
+        Args:
+            port (str): port where Arduino is connected on
+        """
 
         if not port:
             return self.log_box.appendPlainText("Select an Arduino")
@@ -185,7 +194,10 @@ class UserInterface(QtWidgets.QMainWindow):
 
     @Slot()
     def start_scan(self) -> None:
-        """Perform scan and plot measurement to the graph"""
+        """Perform scan and plot measurement to the graph
+        
+        Takes arguments from spinboxes to scan the selected Arduino, 
+        plots graph and saves rows for saving to .csv file (optional)"""
 
         self.save_button.setEnabled(False)
 
@@ -226,7 +238,9 @@ class UserInterface(QtWidgets.QMainWindow):
 
     @Slot()
     def save_data(self) -> None:
-        """Save the measurement results to a CSV file."""
+        """Save the measurement results to a CSV file.
+        
+        Gives default filename, appends .csv suffix if not added to filename"""
 
         folder, n = Path(__file__).resolve().parents[2] / "data-files", 1
         folder.mkdir(parents=True, exist_ok=True)
