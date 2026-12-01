@@ -20,7 +20,6 @@ from pythondaq.arduino_device import ArduinoVISADevice, list_resources
 
 
 class UserInterface(QtWidgets.QMainWindow):
-
     def __init__(self) -> None:
 
         # initialise the parent class
@@ -150,7 +149,6 @@ class UserInterface(QtWidgets.QMainWindow):
         # initialise
         self.refresh_ports()
 
-
     @Slot()
     def refresh_ports(self) -> None:
         """Refresh the list of available Arduino ports."""
@@ -161,7 +159,6 @@ class UserInterface(QtWidgets.QMainWindow):
         self.combo.setPlaceholderText("Select Arduino")
         self.id_label.setText("Arduino ID: Not connected")
 
-
     @Slot(str)
     def update_id(self, port: str) -> None:
         """Display the identification string of the selected Arduino."""
@@ -169,16 +166,11 @@ class UserInterface(QtWidgets.QMainWindow):
         if not port:
             return print("Selecteer Arduino")
 
-        try:
-            device = ArduinoVISADevice(port)
-            identification = device.get_identification()
-            self.id_label.setText(identification)
-            self.scan_button.setEnabled(True)
-
-
-        except Exception as error:
-            self.id_label.setText("Arduino ID: Connection failed")
-            print(error)
+        
+        device = ArduinoVISADevice(port)
+        identification = device.get_identification()
+        self.id_label.setText(identification)
+        self.scan_button.setEnabled(True)
 
 
     @Slot()
@@ -187,7 +179,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
         port = self.combo.currentText()
         start, stop = self.start_spinbox.value(), self.stop_spinbox.value()
-        repeats, stepsize = int(self.repeats_spinbox.value()), self.step_spinbox.value()
+        repeats, stepsize = self.repeats_spinbox.value(), self.step_spinbox.value()
 
         if not port:
             return print("Selecteer Arduino")
@@ -198,15 +190,15 @@ class UserInterface(QtWidgets.QMainWindow):
         try:
             device = DiodeExperiment(port)
 
-            self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(start, stop, stepsize, repeats)
-
+            self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(
+                start, stop, stepsize, repeats
+            )
 
         except Exception as error:
             return print(error)
 
         self.plot_data()
         self.save_button.setEnabled(True)
-
 
     def plot_data(self) -> None:
         """Plot LED current against voltage with error bars."""
@@ -216,23 +208,13 @@ class UserInterface(QtWidgets.QMainWindow):
         u_avg, u_err = np.array(self.u_avg), np.array(self.u_err)
         I_avg, I_err = np.array(self.I_avg), np.array(self.I_err)
 
-        self.graph.plot(
-            u_avg, I_avg,
-            pen=None,
-            symbol="o",
-            symbolSize=5
-        )
+        self.graph.plot(u_avg, I_avg, pen=None, symbol="o", symbolSize=5)
 
         error_bars = pg.ErrorBarItem(
-            x=u_avg,
-            y=I_avg,
-            width=2 * u_err,
-            height=2 * I_err,
-            beam=0.01
+            x=u_avg, y=I_avg, width=2 * u_err, height=2 * I_err, beam=0.01
         )
 
         self.graph.addItem(error_bars)
-
 
     @Slot()
     def save_data(self) -> None:
@@ -246,10 +228,7 @@ class UserInterface(QtWidgets.QMainWindow):
             n += 1
 
         filename, _ = QtWidgets.QFileDialog.getSaveFileName(
-            self,
-            "Save measurement",
-            str(folder / f"data-{n}.csv"),
-            "CSV files (*.csv)"
+            self, "Save measurement", str(folder / f"data-{n}.csv"), "CSV files (*.csv)"
         )
 
         if not filename:
@@ -259,20 +238,12 @@ class UserInterface(QtWidgets.QMainWindow):
             filename += ".csv"
 
         try:
-
             with open(filename, "w", newline="") as datafile:
-
                 writer = csv.writer(datafile)
 
-                writer.writerow([
-                    "u_avg (V)", "u_err (V)",
-                    "I_avg (mA)", "I_err (mA)"
-                ])
+                writer.writerow(["u_avg (V)", "u_err (V)", "I_avg (mA)", "I_err (mA)"])
 
-                writer.writerows(zip(
-                    self.u_avg, self.u_err,
-                    self.I_avg, self.I_err
-                ))
+                writer.writerows(zip(self.u_avg, self.u_err, self.I_avg, self.I_err))
 
             print(f"Measurement saved to {filename}")
 

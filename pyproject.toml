@@ -13,15 +13,13 @@ dependencies = [
     "numpy>=2.5.4",
     "pyqtgraph>=0.14.0",
     "pyserial>=3.5",
-    "pyside6>=6.12.0",
     "pyside6-essentials>=6.12.0",
     "pyvisa>=1.16.2",
     "pyvisa-py>=0.8.1",
-    "tornado>=6.6.1",
+    "tornado>=6.6.1", ## nodig voor webserver rendering van Matplotlib
 ]
 
 [project.scripts]
-pythondaq = "pythondaq:main"
 diode = "pythondaq.cli:cmd_group"
 
 [build-system]

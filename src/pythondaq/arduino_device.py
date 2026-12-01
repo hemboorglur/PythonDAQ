@@ -13,8 +13,8 @@ import pyvisa
 
 def list_resources() -> list[str]:
     """List all available Arduino's
-    
-    Returns: 
+
+    Returns:
         a list of the ports of all available Arduino's
     """
     return pyvisa.ResourceManager("@py").list_resources()
@@ -25,29 +25,31 @@ class ArduinoVISADevice:
 
     Provides methods for setting output values and reading
     measurements from the Arduino's input channels.
-    """    
+    """
 
     def __init__(self, port: str) -> None:
         """Establish connection to specified Arduino and set class constants
 
-        Args: 
+        Args:
             port: VISA-address of the Arduino.
         """
-        self.arduino= pyvisa.ResourceManager("@py").open_resource(port, read_termination="\r\n", write_termination="\n")
-        self.C_adc_vol, self.C_vol_adc = 3.3/1023, 1023/3.3
-    
+        self.arduino = pyvisa.ResourceManager("@py").open_resource(
+            port, read_termination="\r\n", write_termination="\n"
+        )
+        self.C_adc_vol, self.C_vol_adc = 3.3 / 1023, 1023 / 3.3
+
     def get_identification(self) -> str:
         """Get Arduino identification string
 
-        Returns: 
+        Returns:
             Arduino identification string
         """
         return self.arduino.query("*IDN?")
 
-    def set_output_value(self, value:int) -> int:
+    def set_output_value(self, value: int) -> int:
         """Set ADC value on output channel 0
 
-        Args: 
+        Args:
             value: integer ADC value to put on output channel 0
         """
         self.arduino.query(f"OUT:CH0 {value}")
@@ -56,13 +58,12 @@ class ArduinoVISADevice:
         """Set the voltage on Arduino output channel 0
 
         Converts the voltage to an ADC value using ADC conversion factor
-            
-        Returns: 
+
+        Returns:
             Measured voltage in volts - formatted to two decimal places - as a string.
         """
         self.set_output_value(int(voltage * self.C_vol_adc))
         return f"{voltage} V"
-
 
     def get_output_value(self) -> str:
         """Measures current ADC value on output channel 0
@@ -84,7 +85,7 @@ class ArduinoVISADevice:
 
     def get_input_value(self, channel: int) -> int:
         """Measure ADC level on specified input channel
-        
+
         Args:
             channel: input channel number to measure
         Returns:
@@ -95,7 +96,7 @@ class ArduinoVISADevice:
     def get_input_voltage(self, channel: int) -> str:
         """Measure voltage on specified input channel formatted to two decimal places
 
-        Converts the ADC value to voltage using ADC conversion factor 
+        Converts the ADC value to voltage using ADC conversion factor
 
         Args:
             channel: input channel number to measure
