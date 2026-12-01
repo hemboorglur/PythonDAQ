@@ -170,25 +170,22 @@ class UserInterface(QtWidgets.QMainWindow):
         self.id_label.setText("Arduino ID: Not connected")
         self.log_box.appendPlainText("Refresh completed!")
 
-
-
     @Slot(str)
     def id_string(self, port: str) -> None:
         """Display the identification string of the selected Arduino, enables scan button when connected."""
 
         if not port:
             return self.log_box.appendPlainText("Select an Arduino")
-        
+
         device = ArduinoVISADevice(port)
         identification = device.get_identification()
         self.id_label.setText(identification)
         self.scan_button.setEnabled(True)
         self.log_box.appendPlainText(f"Connected to {port}, ID: {identification}")
 
-
     @Slot()
     def start_scan(self) -> None:
-        """ Perform scan and plot measurement to the graph """
+        """Perform scan and plot measurement to the graph"""
 
         self.save_button.setEnabled(False)
 
@@ -200,29 +197,22 @@ class UserInterface(QtWidgets.QMainWindow):
             return self.log_box.appendPlainText("Select an Arduino")
 
         if start >= stop:
-            return self.log_box.appendPlainText("Start voltage must be smaller than stop voltage.")
+            return self.log_box.appendPlainText(
+                "Start voltage must be smaller than stop voltage."
+            )
 
-        self.log_box.appendPlainText(f"Scanning with parameters: ({start}, {stop}, {stepsize}, {repeats})")
-        self.scan(port, start, stop, stepsize, repeats)
-
-        self.plot_data()
-        self.save_button.setEnabled(True)
-        self.log_box.appendPlainText("Scan completed!")
-
-    def scan(self, port, start, stop, stepsize, repeats):
-        """Scan the voltages from the LED"""
-        
+        self.log_box.appendPlainText(
+            f"Scanning with parameters: ({start}, {stop}, {stepsize}, {repeats})"
+        )
         device = DiodeExperiment(port)
-        self.u_avg, self.u_err, self.I_avg, self.I_err = device.scan(start, stop, stepsize, repeats)
 
-    def plot_data(self) -> None:
-        """Plot LED current against voltage with error bars."""
+        u_avg, u_err, I_avg, I_err = device.scan(start, stop, stepsize, repeats)
+        u_avg, u_err = np.array(u_avg), np.array(u_err)
+        I_avg, I_err = np.array(I_avg), np.array(I_err)
+
+        self.save_rows = zip(u_avg, u_err, I_avg, I_err)
 
         self.graph.clear()
-
-        u_avg, u_err = np.array(self.u_avg), np.array(self.u_err)
-        I_avg, I_err = np.array(self.I_avg), np.array(self.I_err)
-
         self.graph.plot(u_avg, I_avg, pen=None, symbol="o", symbolSize=5)
 
         error_bars = pg.ErrorBarItem(
@@ -230,6 +220,9 @@ class UserInterface(QtWidgets.QMainWindow):
         )
 
         self.graph.addItem(error_bars)
+
+        self.save_button.setEnabled(True)
+        self.log_box.appendPlainText("Scan completed!")
 
     @Slot()
     def save_data(self) -> None:
@@ -246,17 +239,13 @@ class UserInterface(QtWidgets.QMainWindow):
             self, "Save measurement", str(folder / f"data-{n}.csv"), "CSV files (*.csv)"
         )
 
-        if not filename:
-            return
-
         if not filename.lower().endswith(".csv"):
             filename += ".csv"
 
-        
         with open(filename, "w", newline="") as datafile:
             writer = csv.writer(datafile)
             writer.writerow(["u_avg (V)", "u_err (V)", "I_avg (mA)", "I_err (mA)"])
-            writer.writerows(zip(self.u_avg, self.u_err, self.I_avg, self.I_err))
+            writer.writerows(self.save_rows)
 
             self.log_box.appendPlainText(f"Measurement saved to {filename}")
 
