@@ -1,5 +1,5 @@
 *.csv
-#*.bundle
+*.bundle
 /dotBundle
 /MVC_code
 /tests
@@ -9,3 +9,4 @@ __pycache__/
 /.venv
 /data-files
 /NSP2
+.DS_Store

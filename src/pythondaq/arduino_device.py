@@ -65,23 +65,23 @@ class ArduinoVISADevice:
         self.set_output_value(int(voltage * self.C_vol_adc))
         return f"{voltage} V"
 
-    def get_output_value(self) -> str:
+    def get_output_value(self) -> int:
         """Measures current ADC value on output channel 0
 
         Returns:
-            Measured ADC value on output channel 0 as a string
+            Measured ADC value on output channel 0
         """
-        return self.arduino.query(f"OUT:CH0?")
+        return int(self.arduino.query("OUT:CH0?"))
 
-    def get_output_voltage(self) -> str:
+    def get_output_voltage(self) -> float:
         """Measures current voltage on output channel 0
 
         Converts the ADC value to voltage using ADC conversion factor
 
         Returns:
-            Measured voltage in volts - formatted to two decimal places - as a string.
+            Measured voltage in volts
         """
-        return f"{self.C_adc_vol * self.get_output_value()}"
+        return self.get_output_value() * self.C_adc_vol
 
     def get_input_value(self, channel: int) -> int:
         """Measure ADC level on specified input channel

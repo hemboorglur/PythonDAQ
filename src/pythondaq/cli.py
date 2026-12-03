@@ -1,6 +1,6 @@
 ## NOAH ZEEMAN - 15494365 - Universiteit van Amsterdam
 ## NSP2 - ECPC - Command-line interface "Pythondaq: veni vidi vici"
-## 23 Nov '26 / 03 Dec '26 (latest change)
+## 23 Nov '26 / 03 Dec. '26 (latest change)
 
 """A model viewer for the command-line interface of the PythonDAQ application.
 Provides methods for listing available devices, connecting to a device,
@@ -69,9 +69,9 @@ def info(port):
 @click.option(
     "-o",
     "--output",
-    type=str,
+    type=str | None,
     default=None,
-    help="Output the measurement results to a specified CSV file in the data-files directory.",
+    help="Output the measurement results to a specified CSV file in the data-files directory. If not specified, the results will only be printed to the console.",
 )
 @click.option(
     "-s",
@@ -89,7 +89,7 @@ def info(port):
     help="Plot the measurement results in a graph.",
 )
 @click.argument("port", type=str, help="VISA-port of the Arduino device to connect to.")
-def scan(range:tuple([float, float, int]), output:str, stepsize:float, graph:bool, port:str) -> None:
+def scan(range:tuple[float, float, int], output:str, stepsize:float, graph:bool, port:str) -> None:
     """Set parameters to perform scan
     
     Args:

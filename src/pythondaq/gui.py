@@ -1,6 +1,6 @@
 ## NOAH ZEEMAN - 15494365 - Universiteit van Amsterdam
 ## NSP2 - ECPC - Graphical user interfaces "Pythondaq: check, dubbelcheck"
-## 27 Nov '26 / 1 Dec '26 (latest change)
+## 27 Nov '26 / 03 Dec. '26 (latest change))
 
 """Graphical user interface for the diode experiment.
 
@@ -25,6 +25,8 @@ from pythondaq.arduino_device import ArduinoVISADevice, list_resources
 
 
 class UserInterface(QtWidgets.QMainWindow):
+    """Graphical user interface for the diode experiment."""
+
     def __init__(self) -> None:
         """ Initialise the graphical interface, draws the widgets to default values """
         
@@ -275,6 +277,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
 
 def main() -> None:
+    """Run the graphical user interface for the diode experiment."""
 
     app = QtWidgets.QApplication(sys.argv)
     ui = UserInterface()

@@ -1,6 +1,6 @@
 ## NOAH ZEEMAN - 15494365 - Universiteit van Amsterdam
 ## NSP2 - ECPC - Pythonprojecten met uv "Pythondaq: veni vidi vici"
-## 13 Nov '26 / 29 Nov '26 (latest change) 
+## 13 Nov '26 / 03 Dec. '26 (latest change)
 
 """Model for performing voltage and current measurements on an LED.
 
