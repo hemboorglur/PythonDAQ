@@ -28,6 +28,8 @@ import matplotlib.pyplot as plt
 # plt.rcParams["webagg.open_in_browser"] = False
 
 def main() -> None:
+    """Run an LED voltage scan with default values and get the measurement results."""
+    
     run("ASRL/dev/ttyACM0::INSTR", 0.0, 3.3, 0.1, 10)
 
 def run(port: str, start: float, stop: float, stepsize: float, repeats: int) -> None:
@@ -38,9 +40,10 @@ def run(port: str, start: float, stop: float, stepsize: float, repeats: int) -> 
     and plots the LED current-voltage with error bars.
 
     Args:
+        port: VISA-port of the Arduino device to connect to.
         start: Starting output voltage in volts.
         stop: Stopping output voltage in volts.
-        repeat: Number of repeated measurements.
+        repeats: Number of repeated measurements.
         stepsize: Size of the voltage steps in volts.
     """
 

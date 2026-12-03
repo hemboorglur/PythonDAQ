@@ -1,10 +1,10 @@
 [project]
 name = "pythondaq"
 version = "0.1.0"
-description = "Add your description here"
+description = "repository for the ECPC part of the NSP2 course"
 readme = "README.md"
 authors = [
-    { name = "hemboorglur, Noah Zeeman", email = "zeemannoah@gmail.com, noah.zeeman@student.uva.nl" }
+    { name = "hemboorglur", email = "noah.zeeman@student.uva.nl" }
 ]
 requires-python = ">=3.13"
 dependencies = [

@@ -29,16 +29,15 @@ import matplotlib.pyplot as plt
 
 @click.group()
 def cmd_group():
+    """Command-line interface for the PythonDAQ application."""
+    
     pass
 
 
 @cmd_group.command()
 def list():
-    """List available devices.
-
-    Returns:
-        Lists the available devices that can be connected to.
-    """
+    """List available devices."""
+    
     return print(list_resources())
 
 
@@ -49,9 +48,8 @@ def info(port):
 
     Args:
         port: VISA-port of the specified Arduino.
-    Returns:
-        Identification string of the specified Arduino
     """
+    
     return print(DiodeExperiment(port).device.get_identification())
 
 
