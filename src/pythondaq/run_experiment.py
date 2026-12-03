@@ -45,7 +45,13 @@ def run(start: float, stop: float, stepsize: float, repeats: int) -> None:
     print(list_resources())
 
     device = DiodeExperiment(port="ASRL/dev/ttyACM0::INSTR")
-    u_avg, u_err, I_avg, I_err = device.scan(start, stop, repeats, stepsize)
+    u_avg, u_err, I_avg, I_err = device.scan(
+        start=start,
+        stop=stop,
+        stepsize=stepsize,
+        repeats=repeats,
+    )   
+
     print(
         f"gemiddelde spanning LED: {u_avg[-1]:.4f} +/- {u_err[-1]:.4f} V\n"
         f"gemiddelde stroomsterkte LED: {I_avg[-1]:.4f} +/- {I_err[-1]:.4f} mA"

@@ -218,12 +218,17 @@ class UserInterface(QtWidgets.QMainWindow):
         )
         device = DiodeExperiment(port)
 
-        u_avg, u_err, I_avg, I_err = device.scan(start, stop, stepsize, repeats)
+        u_avg, u_err, I_avg, I_err = device.scan(
+            start=start,
+            stop=stop,
+            stepsize=stepsize,
+            repeats=repeats,
+        )        
         u_avg, u_err = np.array(u_avg), np.array(u_err)
         I_avg, I_err = np.array(I_avg), np.array(I_err)
 
-        self.save_rows = zip(u_avg, u_err, I_avg, I_err)
-
+        self.save_rows = list(zip(u_avg, u_err, I_avg, I_err))
+        
         self.graph.clear()
         self.graph.plot(u_avg, I_avg, pen=None, symbol="o", symbolSize=5)
 
@@ -245,7 +250,6 @@ class UserInterface(QtWidgets.QMainWindow):
         folder, n = Path(__file__).resolve().parents[2] / "data-files", 1
         folder.mkdir(parents=True, exist_ok=True)
 
-        # default filename
         while (folder / f"data-{n}.csv").exists():
             n += 1
 

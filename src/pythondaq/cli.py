@@ -59,8 +59,12 @@ def info(port):
 @click.option(
     "-r",
     "--range",
-    type=tuple([float, float, int]),
-    default=([0, 3.31, 1]),
+    type=(
+        click.FloatRange(0.0, 3.3),
+        click.FloatRange(0.0, 3.3),
+        click.IntRange(min=1),
+    ),
+    default=(0.0, 3.3, 1),
     show_default=True,
     help="Scan LED with specified voltage range and repeat measurements. (minimum: 0 V, maximum: 3.31 V)",
 )
@@ -74,7 +78,7 @@ def info(port):
 @click.option(
     "-s",
     "--stepsize",
-    type=float,
+    type=click.FloatRange(min=0.0, min_open=True),
     default=0.01,
     show_default=True,
     help="Step size (in Volt) for scanning the LED voltage range.",
@@ -97,11 +101,19 @@ def scan(range:tuple([float, float, int]), output:str, stepsize:float, graph:boo
         graph (bool): Plot the measurement results in a graph.
         port (str): VISA-port of the specified Arduino.
     """
-    if range[0] < 0 or range[0] > 3.31 or range[1] < 0 or range[1] > 3.31:
-        return print("Voltage range must be between 0 and 3.31 V.")
+    if range[0] < 0 or range[0] > 3.3 or range[1] < 0 or range[1] > 3.3:
+        return print("Voltage range must be between 0 and 3.3 V.")
 
+    if range[0] >= range[1]:
+        return print("Start voltage must be smaller than stop voltage.")
+    
     device = DiodeExperiment(port)
-    u_avg, u_err, I_avg, I_err = device.scan(range[0], range[1], range[2], stepsize)
+    u_avg, u_err, I_avg, I_err = device.scan(
+        start=range[0],
+        stop=range[1],
+        stepsize=stepsize,
+        repeats=range[2]
+    )
     print(
         f"gemiddelde spanning LED: {u_avg[-1]:.4f} +/- {u_err[-1]:.4f} V\n"
         f"gemiddelde stroomsterkte LED: {I_avg[-1]:.4f} +/- {I_err[-1]:.4f} mA"
