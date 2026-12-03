@@ -6,5 +6,6 @@
 /old_code
 __pycache__/
 *.pyc
-
-
+/.venv
+/data-files
+/NSP2

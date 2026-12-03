@@ -166,6 +166,7 @@ class UserInterface(QtWidgets.QMainWindow):
     def refresh_ports(self) -> None:
         """Refresh the list of available Arduino ports."""
 
+        self.scan_button.setEnabled(False)
         self.combo.clear()
         self.log_box.appendPlainText("Searching for Arduino's...")
         self.combo.addItems(list_resources())
@@ -183,6 +184,8 @@ class UserInterface(QtWidgets.QMainWindow):
             port (str): port where Arduino is connected on
         """
 
+        self.scan_button.setEnabled(False)
+        
         if not port:
             return self.log_box.appendPlainText("Select an Arduino")
 
@@ -199,8 +202,6 @@ class UserInterface(QtWidgets.QMainWindow):
         Takes arguments from spinboxes to scan the selected Arduino, 
         plots graph and saves rows for saving to .csv file (optional)"""
 
-        self.save_button.setEnabled(False)
-
         port = self.combo.currentText()
         start, stop = self.start_spinbox.value(), self.stop_spinbox.value()
         repeats, stepsize = self.repeats_spinbox.value(), self.step_spinbox.value()
@@ -212,6 +213,8 @@ class UserInterface(QtWidgets.QMainWindow):
             return self.log_box.appendPlainText(
                 "Start voltage must be smaller than stop voltage."
             )
+
+        self.save_button.setEnabled(False)
 
         self.log_box.appendPlainText(
             f"Scanning with parameters: ({start}, {stop}, {stepsize}, {repeats})"
@@ -256,6 +259,9 @@ class UserInterface(QtWidgets.QMainWindow):
         filename, _ = QtWidgets.QFileDialog.getSaveFileName(
             self, "Save measurement", str(folder / f"data-{n}.csv"), "CSV files (*.csv)"
         )
+
+        if not filename:
+            return self.log_box.appendPlainText("Save cancelled.")
 
         if not filename.lower().endswith(".csv"):
             filename += ".csv"

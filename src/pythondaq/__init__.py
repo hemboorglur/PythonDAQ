@@ -1,3 +1,5 @@
+"""Tools for measuring the current–voltage characteristic of an LED."""
+
 from pythondaq.run_experiment import run
 
 

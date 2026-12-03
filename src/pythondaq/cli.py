@@ -1,6 +1,6 @@
 ## NOAH ZEEMAN - 15494365 - Universiteit van Amsterdam
 ## NSP2 - ECPC - Command-line interface "Pythondaq: veni vidi vici"
-## 23 Nov '26 / 24 Nov '26 (latest change)
+## 23 Nov '26 / 03 Dec '26 (latest change)
 
 """A model viewer for the command-line interface of the PythonDAQ application.
 Provides methods for listing available devices, connecting to a device,
@@ -66,14 +66,14 @@ def info(port):
     ),
     default=(0.0, 3.3, 1),
     show_default=True,
-    help="Scan LED with specified voltage range and repeat measurements. (minimum: 0 V, maximum: 3.31 V)",
+    help="Scan LED with specified voltage range and repeat measurements. (minimum: 0 V, maximum: 3.3 V)",
 )
 @click.option(
     "-o",
     "--output",
     type=str,
     default=None,
-    help="Output the measurement results to a specified CSV file.",
+    help="Output the measurement results to a specified CSV file in the data-files directory.",
 )
 @click.option(
     "-s",
@@ -95,8 +95,8 @@ def scan(range:tuple([float, float, int]), output:str, stepsize:float, graph:boo
     """Set parameters to perform scan
     
     Args:
-        range (tuple([float, float, int]): Scan LED with specified voltage range and repeat measurements. (minimum: 0 V, maximum: 3.31 V)
-        output (str): Output the measurement results to a specified CSV file.
+        range (tuple([float, float, int]): Scan LED with specified voltage range (start - stop) and repeat measurements. (minimum: 0 V, maximum: 3.3 V)
+        output (str): Output the measurement results to a specified CSV file in the data-files directory.
         stepsize (float): Step size (in Volt) for scanning the LED voltage range.
         graph (bool): Plot the measurement results in a graph.
         port (str): VISA-port of the specified Arduino.
@@ -114,25 +114,26 @@ def scan(range:tuple([float, float, int]), output:str, stepsize:float, graph:boo
         stepsize=stepsize,
         repeats=range[2]
     )
-    print(
-        f"gemiddelde spanning LED: {u_avg[-1]:.4f} +/- {u_err[-1]:.4f} V\n"
-        f"gemiddelde stroomsterkte LED: {I_avg[-1]:.4f} +/- {I_err[-1]:.4f} mA"
-    )
 
-    if output:
+    rows = [*zip(u_avg, u_err, I_avg, I_err)]
+    
+    print("Voltage (V)          Current (mA)")
+    for voltage, voltage_err, current, current_err in rows:
+        print(f"{voltage:.4f} ± {voltage_err:.4f}     {current:.4f} ± {current_err:.4f}")
+
+    if output is not None:
         folder = Path(__file__).resolve().parents[2] / "data-files"
-        folder.mkdir(parents=True, exist_ok=True)
         filename = folder / output
-        if filename.suffix != ".csv":
+        if filename.suffix.lower() != ".csv":
             filename = filename.with_suffix(".csv")
 
-    with filename.open("w", newline="") as datafile:
-        writer = csv.writer(datafile)
-        writer.writerow(
-            ["raw_value", "u_avg (V)", "u_err (V)", "I_avg (mA)", "I_err (mA)"]
-        )
-        writer.writerows(zip(u_avg, u_err, I_avg, I_err))
-    datafile.close()
+        filename.parent.mkdir(parents=True, exist_ok=True)
+        with filename.open("w", newline="") as datafile:
+            writer = csv.writer(datafile)
+            writer.writerow(["u_avg (V)", "u_err (V)", "I_avg (mA)", "I_err (mA)"])
+            writer.writerows(rows)
+
+        print(f"Measurement saved to {filename}")
 
     if graph:
         plt.errorbar(
